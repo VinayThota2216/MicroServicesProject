@@ -2,9 +2,9 @@ package com.vinay.loans.controller;
 
 import com.vinay.loans.constants.LoansConstants;
 import com.vinay.loans.dto.ErrorResponseDto;
+import com.vinay.loans.dto.LoansContactInfoDto;
 import com.vinay.loans.dto.LoansDto;
 import com.vinay.loans.dto.ResponseDto;
-import com.vinay.loans.entity.Loans;
 import com.vinay.loans.service.ILoansService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,8 +14,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,12 +29,24 @@ import org.springframework.web.bind.annotation.*;
 )
 @RestController
 @RequestMapping(path = "/v1/api/loans",produces = MediaType.APPLICATION_JSON_VALUE)
-@RequiredArgsConstructor
+
 @Validated
 public class LoansController {
 
 
+    public LoansController(ILoansService iLoansService) {
+        this.iLoansService = iLoansService;
+    }
+
     private final ILoansService iLoansService;
+
+
+    @Value("${build.version}")
+    private String buildVersion;
+
+
+    @Autowired
+    private LoansContactInfoDto loansContactInfoDto;
 
 
 
@@ -154,5 +166,20 @@ public class LoansController {
 
         return ResponseEntity.status(HttpStatus.OK).body(loansDto);
 
+    }
+
+
+    @GetMapping("/conatct-info")
+    public ResponseEntity<LoansContactInfoDto> getContactInfo(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(loansContactInfoDto);
+    }
+
+    @GetMapping("/build-version")
+    public ResponseEntity getBuildVersion(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(buildVersion);
     }
 }

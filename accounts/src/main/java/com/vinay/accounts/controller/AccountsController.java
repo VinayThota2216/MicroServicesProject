@@ -2,21 +2,22 @@ package com.vinay.accounts.controller;
 
 
 import com.vinay.accounts.constants.AccountConstant;
+import com.vinay.accounts.dto.AccountsContactInfoDto;
 import com.vinay.accounts.dto.CustomerDto;
 import com.vinay.accounts.dto.ErrorResponseDto;
 import com.vinay.accounts.dto.ResponseDto;
 import com.vinay.accounts.service.AccountsService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.info.Contact;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +31,31 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping(path = "/v1/api/accounts",produces = MediaType.APPLICATION_JSON_VALUE)
 @Validated
+
 public class AccountsController {
 
+
+    private final AccountsService accountsService;
+
+    public AccountsController(AccountsService accountsService) {
+        this.accountsService = accountsService;
+
+    }
+
+
+
+    @Value("${build.version}")
+    private String buildVersion;
+
+    @Value("${spring.application.name}")
+    private String applicationName;
+
     @Autowired
-    private AccountsService accountsService;
+    private Environment environment;
+
+
+    @Autowired
+    private AccountsContactInfoDto accountsContactInfoDto;
 
     @Operation(
             summary = "Create a new Customer Account",
@@ -155,4 +177,34 @@ public class AccountsController {
         return ResponseEntity.ok(customerDto);
 
     }
+
+
+    @GetMapping("/application_name")
+    public ResponseEntity<String> getApplicationName() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(applicationName);
+    }
+
+    @GetMapping("/maven-version")
+    public ResponseEntity<String> getMavenVersion() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(environment.getProperty("MAVEN_HOME"));
+    }
+
+    @GetMapping("/build_version")
+    public ResponseEntity<String> getBuildVersion() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(buildVersion);
+    }
+
+    @GetMapping("/contact-info")
+    public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(accountsContactInfoDto);
+    }
+
 }

@@ -8,7 +8,7 @@ import lombok.extern.apachecommons.CommonsLog;
 @Data
 @Table(name = "cards")
 
-public class Cards {
+public class Cards extends SuperEntity{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

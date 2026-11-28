@@ -166,7 +166,7 @@ public class CardsController {
     }
 
 
-    @GetMapping("/conatct-info")
+    @GetMapping("/contact-info")
     public ResponseEntity<CardsContactInfoDto> getContactInfo(){
         return ResponseEntity
                 .status(HttpStatus.OK)
